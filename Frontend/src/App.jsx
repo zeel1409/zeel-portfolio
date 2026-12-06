@@ -1,5 +1,6 @@
 import { useState, useCallback, lazy, Suspense } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import { ThemeProvider } from './context/ThemeContext';
 import { useEasterEggs } from './hooks/useEasterEggs';
 import { shouldSkipBoot } from './utils/perf';
@@ -88,6 +89,7 @@ function App() {
           )}
         </AnimatePresence>
       )}
+      <SpeedInsights />
     </ThemeProvider>
   );
 }
