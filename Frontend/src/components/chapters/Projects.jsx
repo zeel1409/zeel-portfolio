@@ -250,7 +250,7 @@ export default function Projects() {
               key={i}
               onClick={() => { setDirection(i > currentIndex ? 1 : -1); setCurrentIndex(i); }}
               className={`transition-all duration-300 rounded-full ${
-                i === currentIndex ? 'w-6 h-2 bg-neon-indigo' : 'w-2 h-2 bg-slate-700 hover:bg-slate-500'
+                i === currentIndex ? 'w-6 h-2 bg-neon-indigo' : 'w-2 h-2 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400 dark:hover:bg-slate-500'
               }`}
               aria-label={`Go to project ${i + 1}`}
               id={`project-dot-${i}`}

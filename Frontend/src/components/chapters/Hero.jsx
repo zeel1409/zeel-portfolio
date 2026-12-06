@@ -33,7 +33,16 @@ function HeroVisual() {
             src="/images/zeel.jpg"
             alt="Zeel Mukeshkumar Kadiya"
             className="w-16 h-16 rounded-xl ring-2 ring-neon-indigo/50 object-cover shrink-0"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+              if (e.currentTarget.nextElementSibling) {
+                e.currentTarget.nextElementSibling.style.display = 'flex';
+              }
+            }}
           />
+          <div className="w-16 h-16 rounded-xl bg-indigo-500/20 ring-2 ring-neon-indigo/50 items-center justify-center font-display font-bold text-lg text-indigo-300 shrink-0 hidden">
+            ZK
+          </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
               <h3 className="font-display font-bold text-white text-base truncate">Zeel Kadiya</h3>
@@ -48,7 +57,7 @@ function HeroVisual() {
         </div>
 
         {/* Live Config */}
-        <div className="font-mono text-xs space-y-1.5 p-4 rounded-xl bg-void/90 border border-white/10 text-slate-200 overflow-x-auto leading-relaxed">
+        <div className="terminal-surface font-mono text-xs space-y-1.5 p-4 rounded-xl overflow-x-auto leading-relaxed">
           <div className="text-slate-500">// engineer.profile.ts</div>
           <div>
             <span className="text-neon-violet font-semibold">const</span> <span className="text-neon-indigo font-semibold">zeel</span> = &#123;

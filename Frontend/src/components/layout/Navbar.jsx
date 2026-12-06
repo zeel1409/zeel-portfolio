@@ -81,7 +81,7 @@ export default function Navbar() {
             <a
               href="#contact"
               onClick={(e) => { e.preventDefault(); handleNav('#contact'); }}
-              className="hidden sm:inline-flex items-center px-4 py-1.5 text-xs font-mono font-medium text-white rounded-lg bg-neon-indigo/20 border border-neon-indigo/40 hover:bg-neon-indigo/30 transition-all duration-200"
+              className="hidden sm:inline-flex items-center px-4 py-1.5 text-xs font-mono font-semibold text-indigo-700 dark:text-white rounded-lg bg-indigo-500/15 dark:bg-neon-indigo/20 border border-indigo-500/35 dark:border-neon-indigo/40 hover:bg-indigo-500/25 dark:hover:bg-neon-indigo/30 transition-all duration-200"
             >
               Hire Me
             </a>
