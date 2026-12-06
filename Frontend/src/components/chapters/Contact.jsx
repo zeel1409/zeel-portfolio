@@ -127,8 +127,8 @@ export default function Contact() {
                   // the Konami code yet... you're missing out. 🎮
                 </div>
               </div>
-            </FadeUp>
-          </div> */}
+            </FadeUp> */}
+          </div>
 
           {/* Right: form */}
           <FadeUp delay={0.15}>
