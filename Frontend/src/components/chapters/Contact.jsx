@@ -120,14 +120,14 @@ export default function Contact() {
             </FadeUp>
 
             {/* Fun note */}
-            {/* <FadeUp delay={0.3}>
+            <FadeUp delay={0.3}>
               <div className="mt-8 p-4 rounded-xl border border-white/10 bg-white/[0.03]">
                 <div className="font-mono text-xs sm:text-sm text-slate-300 leading-relaxed">
-                  // Tip: If you made it this far and haven't tried<br />
-                  // the Konami code yet... you're missing out. 🎮
+                  {/* // Tip: If you made it this far and haven't tried<br />
+                  // the Konami code yet... you're missing out. 🎮 */}
                 </div>
               </div>
-            </FadeUp> */}
+            </FadeUp>
           </div>
 
           {/* Right: form */}
