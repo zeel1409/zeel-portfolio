@@ -124,7 +124,7 @@ export const projects = [
     myContribution: 'Architected and built both the React frontend and Express/MongoDB backend service.',
     github: 'https://github.com/zeel1409',
     demo: 'https://zeel-portfolio-gamma.vercel.app/',
-    image: '/images/portfolio.png',
+    image: '/images/portfolio-refresh.jpg',
   },
 ];
 

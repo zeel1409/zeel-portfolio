@@ -1,59 +1,62 @@
-import { FaGithub, FaLinkedinIn, FaEnvelope } from 'react-icons/fa';
-import { ArrowUp } from 'lucide-react';
+import { FaGithub, FaLinkedinIn } from 'react-icons/fa';
+import { ArrowUpRight, ArrowUp, Mail } from 'lucide-react';
+import { useReducedMotion } from 'framer-motion';
 
 const socials = [
-  { icon: FaGithub, href: 'https://github.com/zeel1409', label: 'GitHub' },
-  { icon: FaLinkedinIn, href: 'https://www.linkedin.com/in/zeel-kadiya-5733a7349/', label: 'LinkedIn' },
-  { icon: FaEnvelope, href: 'mailto:kadiyazeel209@gmail.com', label: 'Email' },
+  { Icon: FaGithub, href: 'https://github.com/zeel1409', label: 'GitHub', external: true },
+  { Icon: FaLinkedinIn, href: 'https://www.linkedin.com/in/zeel-kadiya-5733a7349/', label: 'LinkedIn', external: true },
+  { Icon: Mail, href: 'mailto:kadiyazeel209@gmail.com', label: 'Email', external: false },
 ];
 
 export default function Footer() {
+  const prefersReducedMotion = useReducedMotion();
+  const scrollBehavior = prefersReducedMotion ? 'auto' : 'smooth';
+
   return (
-    <footer className="relative border-t border-white/5 py-12 px-6">
-      <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-        <div className="text-center md:text-left">
-          <div className="flex items-center gap-2 justify-center md:justify-start mb-2">
-            <div className="keep-white w-7 h-7 rounded-lg bg-gradient-to-br from-neon-indigo to-neon-violet flex items-center justify-center text-white text-xs font-bold font-mono">
-              Z
-            </div>
-            <span className="font-display font-semibold text-sm text-slate-800 dark:text-slate-200">zeel.dev</span>
-          </div>
-          <p className="text-xs text-slate-500 font-mono">
-            Designed &amp; built by Zeel — 2025
-          </p>
-          <p className="text-xs text-slate-600 font-mono mt-1">
-            React · Node.js · MongoDB · Framer Motion
+    <footer className="portfolio-section border-t border-white/15 px-6 py-7">
+      <div className="mx-auto flex max-w-6xl flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <a
+            href="#hero"
+            onClick={(event) => {
+              event.preventDefault();
+              window.scrollTo({ top: 0, behavior: scrollBehavior });
+            }}
+            className="font-semibold tracking-tight text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-neon-violet"
+            aria-label="zeel.dev, back to top"
+          >
+            zeel<span className="text-[#C776FF]">.dev</span>
+          </a>
+          <p className="mb-0 mt-1.5 text-[11px] text-slate-500">
+            © {new Date().getFullYear()} Zeel Kadiya · Built with React, Node.js &amp; MongoDB
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          {socials.map(({ icon: Icon, href, label }) => (
+        <div className="flex items-center gap-2">
+          {socials.map(({ Icon, href, label, external }) => (
             <a
               key={label}
               href={href}
-              target="_blank"
-              rel="noopener noreferrer"
+              target={external ? '_blank' : undefined}
+              rel={external ? 'noopener noreferrer' : undefined}
               aria-label={label}
-              className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:text-indigo-600 dark:hover:text-white hover:bg-indigo-50 dark:hover:bg-white/10 transition-all duration-200"
+              className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/15 px-3 text-xs text-slate-400 transition-colors hover:border-neon-violet/50 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-neon-violet"
             >
-              <Icon size={16} />
+              <Icon size={14} aria-hidden="true" />
+              <span className="hidden sm:inline">{label}</span>
+              {external && <ArrowUpRight size={11} aria-hidden="true" />}
             </a>
           ))}
-
           <button
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="ml-2 w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:text-neon-indigo hover:bg-neon-indigo/10 transition-all duration-200 border border-white/5 hover:border-neon-indigo/30"
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: scrollBehavior })}
+            className="ml-1 inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 text-slate-400 transition-colors hover:border-neon-violet/50 hover:text-[#C776FF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-neon-violet"
             aria-label="Back to top"
           >
-            <ArrowUp size={16} />
+            <ArrowUp size={15} aria-hidden="true" />
           </button>
         </div>
       </div>
-
-      {/* Bottom Easter egg hint */}
-      <p className="text-center dark:text-slate-800 text-transparent text-xs font-mono mt-8 select-none" title="↑↑↓↓←→←→ba">
-        // easter eggs hidden — explore if you dare
-      </p>
     </footer>
   );
 }

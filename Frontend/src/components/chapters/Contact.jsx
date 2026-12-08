@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import axios from 'axios';
-import { ChapterLabel, FadeUp } from '../ui/AnimatedSection';
-import { Send, CheckCircle, AlertCircle, Mail, User, FileText, MessageSquare } from 'lucide-react';
+import { AlertCircle, ArrowUpRight, CheckCircle2, Mail, MapPin, Send } from 'lucide-react';
 import { FaGithub, FaLinkedinIn } from 'react-icons/fa';
+import { personalInfo } from '../../data/portfolio';
 
 const schema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters').max(100),
@@ -15,13 +15,28 @@ const schema = z.object({
   message: z.string().min(10, 'Message must be at least 10 characters').max(2000),
 });
 
-const SUDO_SUBJECTS = ['sudo', 'rm -rf', 'chmod 777', 'git push --force'];
+const socialLinks = [
+  { label: 'GitHub', handle: '@zeel1409', href: personalInfo.github, Icon: FaGithub, external: true },
+  { label: 'LinkedIn', handle: 'in/zeel-kadiya', href: personalInfo.linkedin, Icon: FaLinkedinIn, external: true },
+  { label: 'Email', handle: personalInfo.email, href: `mailto:${personalInfo.email}`, Icon: Mail, external: false },
+];
+
+const inputClass = 'portfolio-input w-full rounded-lg border border-white/15 px-3.5 py-3 text-sm text-slate-100 placeholder:text-slate-600 outline-none transition-colors focus:border-neon-violet focus:ring-2 focus:ring-neon-violet/20';
+
+function FormField({ id, label, error, children }) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-2 block text-xs font-medium text-slate-300">{label}</label>
+      {children}
+      {error && <p id={`${id}-error`} className="mb-0 mt-1.5 text-xs text-rose-300" role="alert">{error.message}</p>}
+    </div>
+  );
+}
 
 export default function Contact() {
-  const [submitStatus, setSubmitStatus] = useState(null); // 'success' | 'error' | null
+  const [submitStatus, setSubmitStatus] = useState(null);
   const [errorMessage, setErrorMessage] = useState('');
-  const [isSudoMode, setIsSudoMode] = useState(false);
-
+  const prefersReducedMotion = useReducedMotion();
   const {
     register,
     handleSubmit,
@@ -29,245 +44,180 @@ export default function Contact() {
     reset,
   } = useForm({ resolver: zodResolver(schema) });
 
-  // const nameValue = watch('name', '');
-
-  // Easter egg: sudo mode
-  const handleNameChange = (e) => {
-    const val = e.target.value.toLowerCase();
-    setIsSudoMode(SUDO_SUBJECTS.some((s) => val.includes(s)));
-  };
-
   const onSubmit = async (data) => {
     try {
       await axios.post(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/contact`, data);
       setSubmitStatus('success');
       setErrorMessage('');
       reset();
-      setTimeout(() => setSubmitStatus(null), 6000);
-    } catch (err) {
-      console.error(err);
-      const msg = err.response?.data?.message || (err.code === 'ERR_NETWORK'
-        ? 'Cannot reach backend server. Please make sure the backend is running on port 5000.'
+      window.setTimeout(() => setSubmitStatus(null), 6000);
+    } catch (error) {
+      const message = error.response?.data?.message || (error.code === 'ERR_NETWORK'
+        ? 'Cannot reach the backend. Please try again later or email me directly.'
         : 'Something went wrong. Please try again or email me directly.');
-      setErrorMessage(msg);
+      setErrorMessage(message);
       setSubmitStatus('error');
-      setTimeout(() => {
+      window.setTimeout(() => {
         setSubmitStatus(null);
         setErrorMessage('');
       }, 6000);
     }
   };
 
-  const socialLinks = [
-    { label: 'GitHub', icon: FaGithub, href: 'https://github.com/zeel1409', handle: '@zeel1409' },
-    { label: 'LinkedIn', icon: FaLinkedinIn, href: 'https://www.linkedin.com/in/zeel-kadiya-5733a7349/', handle: 'in/zeel-kadiya' },
-    { label: 'Email', icon: Mail, href: 'mailto:kadiyazeel209@gmail.com', handle: 'kadiyazeel209@gmail.com' },
-  ];
+  const reveal = prefersReducedMotion
+    ? {}
+    : { initial: { opacity: 0, y: 14 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0.15 }, transition: { duration: 0.45 } };
 
   return (
-    <section id="contact" className="relative py-28 px-6 overflow-hidden">
-      {/* Background */}
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-80 pointer-events-none"
-        style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 100%, rgba(99,102,241,0.08), transparent)' }}
-      />
+    <section id="contact" className="portfolio-section relative scroll-mt-24 px-6 py-20 md:py-24">
+      <div className="mx-auto max-w-6xl">
+        <motion.div {...reveal} className="mb-10">
+          <p className="mb-2 font-mono text-[10px] uppercase tracking-[.14em] text-[#C776FF]">05 / Open channel</p>
+          <h2 className="text-3xl font-semibold tracking-[-.045em] text-white md:text-4xl">
+            Let’s talk<span className="text-[#C776FF]">.</span>
+          </h2>
+        </motion.div>
 
-      <div className="max-w-6xl mx-auto">
-        <div className="grid lg:grid-cols-2 gap-16 items-start">
-          {/* Left: info */}
-          <div>
-            <FadeUp>
-              <ChapterLabel number="07" label="Open Channel" />
-              <h2 className="font-display text-4xl md:text-5xl font-black text-white leading-tight mb-6">
-                Let's build{' '}
-                <span className="text-neon-indigo">something great.</span>
-              </h2>
-              <p className="text-slate-200 text-base md:text-lg leading-relaxed mb-4">
-                Whether you have a project in mind, an opportunity to share, or just want to connect —
-                my inbox is always open.
-              </p>
-              <p className="text-indigo-300 font-mono text-sm leading-relaxed mb-10 flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-green-400 inline-block animate-pulse" />
-                Typically respond within 24 hours.
-              </p>
-            </FadeUp>
+        <div className="grid items-start gap-6 lg:grid-cols-[.78fr_1.22fr] lg:gap-10">
+          <motion.div {...reveal} className="portfolio-surface rounded-lg border border-white/15 p-5 md:p-7">
+            <h3 className="max-w-sm text-2xl font-medium leading-snug tracking-[-.035em] text-white">
+              Have a project, opportunity, or question?
+            </h3>
+            <p className="mb-0 mt-3 max-w-md text-sm leading-6 text-slate-400">
+              I’d be glad to hear what you’re working on. Send a note and I’ll get back to you as soon as I can.
+            </p>
 
-            {/* Social links */}
-            <FadeUp delay={0.2}>
-              <div className="space-y-3">
-                {socialLinks.map((link) => {
-                  const Icon = link.icon;
-                  return (
-                    <a
-                      key={link.label}
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-4 p-4 glass-card rounded-xl group border border-white/10 hover:border-indigo-500/40 transition-all duration-300"
-                    >
-                      <div className="w-10 h-10 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center text-slate-300 group-hover:text-neon-indigo group-hover:border-indigo-500/30 transition-all shrink-0">
-                        <Icon size={18} />
-                      </div>
-                      <div>
-                        <div className="text-base font-semibold text-white group-hover:text-neon-indigo transition-colors">
-                          {link.label}
-                        </div>
-                        <div className="text-xs sm:text-sm font-mono text-slate-300">{link.handle}</div>
-                      </div>
-                    </a>
-                  );
-                })}
+            <div className="my-6 flex items-center gap-2 text-xs text-slate-400">
+              <MapPin size={14} className="text-[#C776FF]" aria-hidden="true" />
+              {personalInfo.location}
+            </div>
+
+            <div className="space-y-2 border-t border-white/15 pt-4">
+              {socialLinks.map(({ label, handle, href, Icon, external }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noopener noreferrer' : undefined}
+                  className="group flex min-h-14 items-center gap-3 rounded-lg px-2 transition-colors hover:bg-white/[.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-neon-violet"
+                >
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-white/15 text-slate-300 transition-colors group-hover:border-neon-violet/50 group-hover:text-[#C776FF]">
+                    <Icon size={16} aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-xs font-medium text-slate-200">{label}</span>
+                    <span className="mt-0.5 block truncate text-[11px] text-slate-500">{handle}</span>
+                  </span>
+                  <ArrowUpRight size={14} className="text-slate-600 transition-colors group-hover:text-[#C776FF]" aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          </motion.div>
+
+          <motion.div {...reveal} className="portfolio-surface rounded-lg border border-white/15 p-5 md:p-7">
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <div>
+                <h3 className="m-0 text-base font-semibold text-white">Send a message</h3>
+                <p className="mb-0 mt-1 text-xs text-slate-500">All fields are required.</p>
               </div>
-            </FadeUp>
+              <span className="font-mono text-[10px] text-slate-500">REPLY VIA EMAIL</span>
+            </div>
 
-            {/* Fun note */}
-            <FadeUp delay={0.3}>
-              <div className="mt-8 p-4 rounded-xl border border-white/10 bg-white/[0.03]">
-                <div className="font-mono text-xs sm:text-sm text-slate-300 leading-relaxed">
-                  {/* // Tip: If you made it this far and haven't tried<br />
-                  // the Konami code yet... you're missing out. 🎮 */}
-                </div>
-              </div>
-            </FadeUp>
-          </div>
+            <AnimatePresence mode="wait">
+              {submitStatus === 'success' && (
+                <motion.div
+                  key="success"
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  className="mb-5 flex items-start gap-3 rounded-lg border border-emerald-400/25 bg-emerald-400/10 p-3.5"
+                  role="status"
+                >
+                  <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald-300" aria-hidden="true" />
+                  <div><p className="m-0 text-sm font-medium text-emerald-200">Message sent</p><p className="mb-0 mt-1 text-xs text-slate-300">Thanks for reaching out. I’ll be in touch.</p></div>
+                </motion.div>
+              )}
+              {submitStatus === 'error' && (
+                <motion.div
+                  key="error"
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  className="mb-5 flex items-start gap-3 rounded-lg border border-rose-400/25 bg-rose-400/10 p-3.5"
+                  role="alert"
+                >
+                  <AlertCircle size={18} className="mt-0.5 shrink-0 text-rose-300" aria-hidden="true" />
+                  <div><p className="m-0 text-sm font-medium text-rose-200">Message could not be sent</p><p className="mb-0 mt-1 text-xs text-slate-300">{errorMessage}</p></div>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
-          {/* Right: form */}
-          <FadeUp delay={0.15}>
-            <div className="glass-card rounded-2xl p-7 sm:p-8 border border-white/10 shadow-lg">
-              <h3 className="font-display font-bold text-2xl text-white mb-6">Send a Message</h3>
-
-              <AnimatePresence mode="wait">
-                {submitStatus === 'success' && (
-                  <motion.div
-                    key="success"
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="flex items-center gap-3 p-4 rounded-xl bg-green-500/15 border border-green-500/30 mb-6"
-                  >
-                    <CheckCircle size={20} className="text-green-400 shrink-0" />
-                    <div>
-                      <p className="text-sm font-semibold text-green-300">Message sent!</p>
-                      <p className="text-xs text-slate-200 mt-0.5">I'll get back to you within 24 hours.</p>
-                    </div>
-                  </motion.div>
-                )}
-                {submitStatus === 'error' && (
-                  <motion.div
-                    key="error"
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="flex items-center gap-3 p-4 rounded-xl bg-red-500/15 border border-red-500/30 mb-6"
-                  >
-                    <AlertCircle size={20} className="text-red-400 shrink-0" />
-                    <div>
-                      <p className="text-sm font-semibold text-red-300">Submission Error</p>
-                      <p className="text-xs text-slate-200 mt-0.5">{errorMessage || 'Please try again or email me directly.'}</p>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
-                {/* Name */}
-                <div>
-                  <label htmlFor="contact-name" className="block text-xs sm:text-sm font-mono text-slate-200 mb-2 font-medium">
-                    <User size={13} className="inline mr-1.5 text-indigo-400" />Your Name
-                  </label>
+            <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField id="contact-name" label="Your name" error={errors.name}>
                   <input
                     id="contact-name"
                     type="text"
-                    placeholder="Zeel Kadiya"
-                    className={`form-input ${errors.name ? 'border-red-500/60' : ''}`}
+                    autoComplete="name"
+                    placeholder="Your name"
+                    aria-invalid={Boolean(errors.name)}
+                    aria-describedby={errors.name ? 'contact-name-error' : undefined}
+                    className={inputClass}
                     {...register('name')}
-                    onChange={(e) => { register('name').onChange(e); handleNameChange(e); }}
                   />
-                  {errors.name && (
-                    <p className="text-xs text-red-300 mt-1.5 font-mono">{errors.name.message}</p>
-                  )}
-                </div>
-
-                {/* Email */}
-                <div>
-                  <label htmlFor="contact-email" className="block text-xs sm:text-sm font-mono text-slate-200 mb-2 font-medium">
-                    <Mail size={13} className="inline mr-1.5 text-indigo-400" />Email Address
-                  </label>
+                </FormField>
+                <FormField id="contact-email" label="Email address" error={errors.email}>
                   <input
                     id="contact-email"
                     type="email"
+                    autoComplete="email"
                     placeholder="you@example.com"
-                    className={`form-input ${errors.email ? 'border-red-500/60' : ''}`}
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? 'contact-email-error' : undefined}
+                    className={inputClass}
                     {...register('email')}
                   />
-                  {errors.email && (
-                    <p className="text-xs text-red-300 mt-1.5 font-mono">{errors.email.message}</p>
-                  )}
-                </div>
+                </FormField>
+              </div>
 
-                {/* Subject */}
-                <div>
-                  <label htmlFor="contact-subject" className="block text-xs sm:text-sm font-mono text-slate-200 mb-2 font-medium">
-                    <FileText size={13} className="inline mr-1.5 text-indigo-400" />Subject
-                  </label>
-                  <input
-                    id="contact-subject"
-                    type="text"
-                    placeholder="Project Inquiry / Opportunity"
-                    className={`form-input ${errors.subject ? 'border-red-500/60' : ''}`}
-                    {...register('subject')}
-                  />
-                  {errors.subject && (
-                    <p className="text-xs text-red-300 mt-1.5 font-mono">{errors.subject.message}</p>
-                  )}
-                </div>
+              <FormField id="contact-subject" label="Subject" error={errors.subject}>
+                <input
+                  id="contact-subject"
+                  type="text"
+                  placeholder="What would you like to discuss?"
+                  aria-invalid={Boolean(errors.subject)}
+                  aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
+                  className={inputClass}
+                  {...register('subject')}
+                />
+              </FormField>
 
-                {/* Message */}
-                <div>
-                  <label htmlFor="contact-message" className="block text-xs sm:text-sm font-mono text-slate-200 mb-2 font-medium">
-                    <MessageSquare size={13} className="inline mr-1.5 text-indigo-400" />Message
-                  </label>
-                  <textarea
-                    id="contact-message"
-                    rows={5}
-                    placeholder="Tell me about your project, opportunity, or just say hi..."
-                    className={`form-input resize-none ${errors.message ? 'border-red-500/60' : ''}`}
-                    {...register('message')}
-                  />
-                  {errors.message && (
-                    <p className="text-xs text-red-300 mt-1.5 font-mono">{errors.message.message}</p>
-                  )}
-                </div>
+              <FormField id="contact-message" label="Message" error={errors.message}>
+                <textarea
+                  id="contact-message"
+                  rows={5}
+                  placeholder="A little context helps me get back to you."
+                  aria-invalid={Boolean(errors.message)}
+                  aria-describedby={errors.message ? 'contact-message-error' : undefined}
+                  className={`${inputClass} min-h-32 resize-y`}
+                  {...register('message')}
+                />
+              </FormField>
 
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="btn-primary w-full justify-center mt-2"
-                  id="contact-submit"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <motion.div
-                        animate={{ rotate: 360 }}
-                        transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-                        className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full"
-                      />
-                      Sending...
-                    </>
-                  ) : isSudoMode ? (
-                    <>
-                      <Send size={14} />
-                      Execute Message
-                    </>
-                  ) : (
-                    <>
-                      <Send size={14} />
-                      Send Message
-                    </>
-                  )}
-                </button>
-              </form>
-            </div>
-          </FadeUp>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="portfolio-primary inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon-violet disabled:cursor-wait disabled:opacity-65"
+                id="contact-submit"
+              >
+                {isSubmitting ? (
+                  <><span className={`h-4 w-4 rounded-full border-2 border-white/35 border-t-white ${prefersReducedMotion ? '' : 'animate-spin'}`} aria-hidden="true" /> Sending…</>
+                ) : (
+                  <>Send message <Send size={14} aria-hidden="true" /></>
+                )}
+              </button>
+            </form>
+          </motion.div>
         </div>
       </div>
     </section>

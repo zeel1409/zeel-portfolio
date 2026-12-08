@@ -17,7 +17,7 @@ export const ThemeProvider = ({ children }) => {
     root.style.colorScheme = theme;
     localStorage.setItem('portfolio-theme', theme);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'light' ? '#eef2f7' : '#030712');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#f7f7fa' : '#080808');
   }, [theme]);
 
   const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));

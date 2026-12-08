@@ -1,111 +1,82 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ExternalLink, ChevronLeft, ChevronRight, Layers, CheckCircle2, TrendingUp, Sparkles } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowUpRight, ChevronDown, ExternalLink } from 'lucide-react';
 import { FaGithub } from 'react-icons/fa';
-import { FadeUp } from '../ui/AnimatedSection';
 import { projects } from '../../data/portfolio';
 
-function ProjectCard({ project, isActive }) {
+function ProjectCard({ project, index, prefersReducedMotion }) {
+  const [imageFailed, setImageFailed] = useState(false);
+
   return (
-    <motion.div
-      key={project.id}
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -20 }}
-      transition={{ duration: 0.4 }}
-      className="glass-card rounded-3xl p-6 sm:p-10 border border-white/10 shadow-2xl overflow-hidden"
+    <motion.article
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.45, delay: prefersReducedMotion ? 0 : index * 0.08, ease: [0.2, 0.7, 0.2, 1] }}
+      className="portfolio-surface overflow-hidden rounded-lg border border-white/15"
     >
-      <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-        {/* Left Column: Details */}
-        <div className="lg:col-span-7 flex flex-col justify-between">
-          <div>
-            <div className="flex flex-wrap items-center gap-3 mb-4">
-              <span className="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
-                {project.category}
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-mono bg-white/5 border border-white/10 text-slate-300">
-                {project.year}
-              </span>
-              <span className="flex items-center gap-1.5 text-xs font-mono text-emerald-400">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                {project.status}
-              </span>
-            </div>
-
-            <h3 className="font-display font-bold text-3xl sm:text-4xl text-white mb-2 leading-tight">
-              {project.title}
-            </h3>
-            <p className="text-slate-300 text-base sm:text-lg mb-6 leading-relaxed font-sans">
-              {project.tagline}
-            </p>
-
-            {/* Impact Highlight Box */}
-            {project.impact && (
-              <div className="mb-6 p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/25 flex items-start gap-3">
-                <TrendingUp size={20} className="text-indigo-400 shrink-0 mt-0.5" />
-                <div>
-                  <h4 className="text-xs font-mono font-bold text-indigo-300 uppercase tracking-wider mb-1">
-                    Performance &amp; Engineering Impact
-                  </h4>
-                  <p className="text-sm text-slate-200 leading-relaxed">
-                    {project.impact}
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* Problem & Solution */}
-            <div className="space-y-4 mb-6">
-              <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
-                <div className="font-mono text-xs text-indigo-300 font-semibold mb-1">PROBLEM</div>
-                <p className="text-slate-300 text-sm leading-relaxed">{project.problem}</p>
-              </div>
-              <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
-                <div className="font-mono text-xs text-cyan-300 font-semibold mb-1">SOLUTION</div>
-                <p className="text-slate-300 text-sm leading-relaxed">{project.solution}</p>
-              </div>
-            </div>
-
-            {/* Key Features */}
-            <div className="mb-6">
-              <h4 className="font-mono text-xs font-semibold text-slate-300 uppercase tracking-wider mb-3 flex items-center gap-2">
-                <Layers size={14} className="text-neon-indigo" />
-                Key Architectural Highlights
-              </h4>
-              <ul className="grid sm:grid-cols-1 gap-2">
-                {project.features.map((feat, i) => (
-                  <li key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-300">
-                    <CheckCircle2 size={15} className="text-neon-indigo shrink-0 mt-0.5" />
-                    <span>{feat}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Tech Stack Chips */}
-            <div className="flex flex-wrap gap-2 mb-8">
-              {project.tech.map((t) => (
-                <span
-                  key={t}
-                  className="px-2.5 py-1 rounded-lg text-xs font-mono text-slate-200 bg-white/5 border border-white/10"
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(320px,.82fr)]">
+        <div className="flex flex-col p-5 md:p-7 lg:p-8">
+          <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[10px] font-mono uppercase tracking-[.08em]">
+            <span className="text-[#C776FF]">{project.category}</span>
+            <span className="text-slate-600" aria-hidden="true">/</span>
+            <span className="text-slate-500">{project.year}</span>
+            <span className="inline-flex items-center gap-1.5 text-slate-400">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+              {project.status}
+            </span>
           </div>
 
-          {/* Links */}
-          <div className="flex flex-wrap gap-3 pt-4 border-t border-white/10">
+          <h3 className="text-2xl font-semibold tracking-[-.04em] text-white md:text-3xl">{project.title}</h3>
+          <p className="mb-5 mt-2 text-sm leading-6 text-slate-300">{project.tagline}</p>
+
+          {project.impact && (
+            <div className="mb-5 border-l-2 border-[#740DF6] pl-4">
+              <p className="mb-1 font-mono text-[9px] uppercase tracking-[.1em] text-[#C776FF]">Engineering impact</p>
+              <p className="m-0 text-xs leading-5 text-slate-300">{project.impact}</p>
+            </div>
+          )}
+
+          <div className="mb-5 flex flex-wrap gap-1.5">
+            {project.tech.map((technology) => (
+              <span key={technology} className="rounded-full border border-white/15 px-2.5 py-1 font-mono text-[9px] text-slate-300">
+                {technology}
+              </span>
+            ))}
+          </div>
+
+          <details className="group border-t border-white/10 py-3">
+            <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-3 text-xs font-medium text-slate-300 outline-none transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-neon-violet [&::-webkit-details-marker]:hidden">
+              Project details <ChevronDown size={15} className="shrink-0 text-slate-500 transition-transform group-open:rotate-180" aria-hidden="true" />
+            </summary>
+            <div className="space-y-4 pb-2 pt-3">
+              <div>
+                <h4 className="mb-1 font-mono text-[9px] uppercase tracking-[.1em] text-slate-500">Problem</h4>
+                <p className="m-0 text-xs leading-5 text-slate-300">{project.problem}</p>
+              </div>
+              <div>
+                <h4 className="mb-1 font-mono text-[9px] uppercase tracking-[.1em] text-slate-500">Approach</h4>
+                <p className="m-0 text-xs leading-5 text-slate-300">{project.solution}</p>
+              </div>
+              <div>
+                <h4 className="mb-1 font-mono text-[9px] uppercase tracking-[.1em] text-slate-500">My contribution</h4>
+                <p className="m-0 text-xs leading-5 text-slate-300">{project.myContribution}</p>
+              </div>
+              <ul className="space-y-2 pl-4 text-xs leading-5 text-slate-300 marker:text-[#C776FF]">
+                {project.features.map((feature) => <li key={feature}>{feature}</li>)}
+              </ul>
+            </div>
+          </details>
+
+          <div className="mt-auto flex flex-wrap gap-2 border-t border-white/10 pt-4">
             {project.demo && project.demo !== '#' && (
               <a
                 href={project.demo}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-primary"
+                className="portfolio-primary inline-flex min-h-10 items-center gap-2 rounded-lg px-3.5 text-xs font-medium text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon-violet"
               >
-                Live Demo
-                <ExternalLink size={14} />
+                Live project <ExternalLink size={13} aria-hidden="true" />
               </a>
             )}
             {project.github && (
@@ -113,147 +84,71 @@ function ProjectCard({ project, isActive }) {
                 href={project.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-secondary"
+                className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-white/20 px-3.5 text-xs font-medium text-slate-200 transition-colors hover:border-neon-violet/60 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon-violet"
               >
-                <FaGithub size={14} />
-                Source Code
+                <FaGithub size={14} aria-hidden="true" /> Source code <ArrowUpRight size={13} aria-hidden="true" />
               </a>
             )}
           </div>
         </div>
 
-        {/* Right Column: Visual Preview */}
-        <div className="lg:col-span-5 h-full flex flex-col">
-          <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-void/60 shadow-xl group">
-            {project.image ? (
-              <img
-                src={project.image}
-                alt={`${project.title} screenshot`}
-                className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-105"
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                  if (e.currentTarget.nextElementSibling) {
-                    e.currentTarget.nextElementSibling.style.display = 'flex';
-                  }
-                }}
-              />
-            ) : null}
-
-            {/* Fallback mock display */}
-            <div
-              className={`p-8 min-h-[300px] sm:min-h-[380px] flex flex-col justify-between ${
-                project.image ? 'hidden' : 'flex'
-              }`}
-              style={{
-                background: `radial-gradient(ellipse at top left, ${project.color}22, transparent 70%)`,
-              }}
-            >
-              <div className="flex items-center justify-between pb-4 border-b border-white/10">
-                <div className="flex gap-2">
-                  <span className="w-3 h-3 rounded-full bg-red-500/80" />
-                  <span className="w-3 h-3 rounded-full bg-yellow-500/80" />
-                  <span className="w-3 h-3 rounded-full bg-green-500/80" />
-                </div>
-                <span className="font-mono text-xs text-slate-400">{project.id}.dev</span>
-              </div>
-
-              <div className="my-auto py-8 text-center">
-                <div className="inline-flex p-4 rounded-2xl bg-white/[0.05] border border-white/10 mb-4">
-                  <Sparkles size={32} className="text-neon-indigo" />
-                </div>
-                <h4 className="font-display font-bold text-2xl text-white mb-2">{project.title}</h4>
-                <p className="text-slate-400 text-xs font-mono max-w-xs mx-auto">{project.tagline}</p>
-              </div>
-
-              <div className="p-3 rounded-xl bg-white/[0.04] border border-white/10 font-mono text-[11px] text-slate-300">
-                <span className="text-indigo-400">$</span> deployed to Vercel (Production)
+        <div className="portfolio-media relative min-h-56 overflow-hidden border-t border-white/10 lg:min-h-full lg:border-l lg:border-t-0">
+          {!imageFailed && project.image ? (
+            <img
+              src={project.image}
+              alt={`${project.title} project screenshot`}
+              loading="lazy"
+              className="absolute inset-0 h-full w-full object-contain p-3"
+              onError={() => setImageFailed(true)}
+            />
+          ) : (
+            <div className="portfolio-surface absolute inset-0 grid place-items-center p-8 text-center">
+              <div>
+                <span className="font-mono text-[10px] uppercase tracking-[.14em] text-[#C776FF]">Selected project</span>
+                <p className="mb-0 mt-3 text-2xl font-semibold tracking-tight text-white">{project.title}</p>
               </div>
             </div>
-          </div>
-
-          <div className="mt-4 p-4 rounded-xl bg-white/[0.02] border border-white/5 font-mono text-xs text-slate-400">
-            <span className="text-slate-300 font-semibold">Role:</span> {project.myContribution}
-          </div>
+          )}
+          <span className="portfolio-media-label absolute bottom-3 right-3 rounded px-2 py-1 font-mono text-[9px] text-slate-300">
+            {String(index + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
+          </span>
         </div>
       </div>
-    </motion.div>
+    </motion.article>
   );
 }
 
 export default function Projects() {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [direction, setDirection] = useState(0);
-
-  const prev = () => {
-    setDirection(-1);
-    setCurrentIndex((i) => (i === 0 ? projects.length - 1 : i - 1));
-  };
-  const next = () => {
-    setDirection(1);
-    setCurrentIndex((i) => (i === projects.length - 1 ? 0 : i + 1));
-  };
+  const prefersReducedMotion = useReducedMotion();
 
   return (
-    <section id="projects" className="relative py-24 px-6 overflow-hidden">
-      <div className="max-w-6xl mx-auto">
-        <FadeUp>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-            <div>
-              <h2 className="font-display text-4xl md:text-5xl font-black text-white leading-tight">
-                Featured <span className="text-neon-indigo">Projects.</span>
-              </h2>
-              <p className="text-slate-300 text-base md:text-lg mt-3">
-                Full-stack web applications with measurable engineering impact and live demos.
-              </p>
-            </div>
-
-            {/* Navigation */}
-            <div className="flex items-center gap-4 shrink-0">
-              <span className="font-mono text-sm text-slate-200 font-semibold bg-white/5 border border-white/10 px-3 py-1.5 rounded-lg">
-                {String(currentIndex + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
-              </span>
-              <div className="flex gap-2">
-                <button
-                  onClick={prev}
-                  className="w-10 h-10 rounded-xl glass-card flex items-center justify-center text-slate-500 hover:text-indigo-600 dark:hover:text-white hover:border-neon-indigo/30 transition-all"
-                  aria-label="Previous project"
-                  id="project-prev"
-                >
-                  <ChevronLeft size={16} />
-                </button>
-                <button
-                  onClick={next}
-                  className="w-10 h-10 rounded-xl glass-card flex items-center justify-center text-slate-500 hover:text-indigo-600 dark:hover:text-white hover:border-neon-indigo/30 transition-all"
-                  aria-label="Next project"
-                  id="project-next"
-                >
-                  <ChevronRight size={16} />
-                </button>
-              </div>
-            </div>
+    <section id="projects" className="portfolio-section relative scroll-mt-24 px-6 py-20 md:py-24">
+      <div className="mx-auto max-w-6xl">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }}
+          className="mb-9 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
+        >
+          <div>
+            <p className="mb-2 font-mono text-[10px] uppercase tracking-[.14em] text-[#C776FF]">03 / Selected work</p>
+            <h2 className="text-3xl font-semibold tracking-[-.045em] text-white md:text-4xl">
+              Projects<span className="text-[#C776FF]">.</span>
+            </h2>
           </div>
-        </FadeUp>
+          <p className="mb-1 max-w-md text-sm leading-6 text-slate-400">
+            A closer look at the products, decisions, and engineering behind the work.
+          </p>
+        </motion.div>
 
-        {/* Project display */}
-        <AnimatePresence mode="wait" custom={direction}>
-          <ProjectCard
-            key={currentIndex}
-            project={projects[currentIndex]}
-            isActive={true}
-          />
-        </AnimatePresence>
-
-        {/* Dot indicators */}
-        <div className="flex justify-center gap-2 mt-8">
-          {projects.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => { setDirection(i > currentIndex ? 1 : -1); setCurrentIndex(i); }}
-              className={`transition-all duration-300 rounded-full ${
-                i === currentIndex ? 'w-6 h-2 bg-neon-indigo' : 'w-2 h-2 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400 dark:hover:bg-slate-500'
-              }`}
-              aria-label={`Go to project ${i + 1}`}
-              id={`project-dot-${i}`}
+        <div className="space-y-5">
+          {projects.map((project, index) => (
+            <ProjectCard
+              key={project.id}
+              project={project}
+              index={index}
+              prefersReducedMotion={prefersReducedMotion}
             />
           ))}
         </div>

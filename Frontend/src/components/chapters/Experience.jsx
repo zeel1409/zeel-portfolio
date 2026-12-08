@@ -1,72 +1,80 @@
-import { motion } from 'framer-motion';
-import { Briefcase, Calendar, MapPin } from 'lucide-react';
-import { FadeUp, StaggerChildren, StaggerItem } from '../ui/AnimatedSection';
+import { motion, useReducedMotion } from 'framer-motion';
+import { BriefcaseBusiness, CalendarDays, MapPin } from 'lucide-react';
 import { experiences } from '../../data/portfolio';
 
 export default function Experience() {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
-    <section id="experience" className="relative py-24 px-6 overflow-hidden">
-      <div className="max-w-6xl mx-auto">
-        <FadeUp>
-          <div className="mb-12">
-            <h2 className="font-display text-4xl md:text-5xl font-black text-white leading-tight">
-              Work <span className="text-neon-indigo">Experience.</span>
+    <section id="experience" className="portfolio-section relative scroll-mt-24 px-6 py-20 md:py-24">
+      <div className="mx-auto max-w-6xl">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }}
+          className="mb-9 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
+        >
+          <div>
+            <p className="mb-2 font-mono text-[10px] uppercase tracking-[.14em] text-[#C776FF]">01 / Background</p>
+            <h2 className="text-3xl font-semibold tracking-[-.045em] text-white md:text-4xl">
+              Experience<span className="text-[#C776FF]">.</span>
             </h2>
-            <p className="text-slate-300 text-base md:text-lg mt-3 max-w-2xl leading-relaxed">
-              Professional industry experience building full-stack applications, secure APIs, and responsive user interfaces.
-            </p>
           </div>
-        </FadeUp>
+          <p className="mb-1 max-w-md text-sm leading-6 text-slate-400">
+            Learning the craft through real products, practical engineering, and collaborative teams.
+          </p>
+        </motion.div>
 
-        <StaggerChildren className="space-y-6" stagger={0.1}>
-          {experiences.map((exp, idx) => (
-            <StaggerItem key={idx}>
-              <div className="glass-card rounded-2xl p-6 md:p-8 border border-white/10 hover:border-indigo-500/40 transition-all duration-300 shadow-sm">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4 border-b border-white/10 pb-4">
-                  <div>
-                    <h3 className="font-display font-bold text-2xl text-white">{exp.role}</h3>
-                    <div className="flex items-center gap-2 text-indigo-300 font-mono text-sm mt-1">
-                      <Briefcase size={15} />
-                      <span className="font-semibold text-slate-100">{exp.company}</span>
-                      <span className="text-slate-500">•</span>
-                      <span className="text-slate-400">{exp.type}</span>
-                    </div>
+        <div className="space-y-4">
+          {experiences.map((experience, index) => (
+            <motion.article
+              key={`${experience.company}-${experience.period}`}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.12 }}
+              transition={{ duration: 0.42, delay: prefersReducedMotion ? 0 : index * 0.08, ease: [0.2, 0.7, 0.2, 1] }}
+              className="portfolio-surface rounded-lg border border-white/15 p-5 md:p-7"
+            >
+              <div className="flex flex-col gap-4 border-b border-white/15 pb-5 md:flex-row md:items-start md:justify-between">
+                <div>
+                  <div className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.1em] text-slate-500">
+                    <BriefcaseBusiness size={13} aria-hidden="true" />
+                    <span>{experience.type}</span>
                   </div>
-                  <div className="flex flex-col md:items-end gap-1 font-mono text-xs text-slate-400">
-                    <div className="flex items-center gap-1.5 text-slate-300">
-                      <Calendar size={14} className="text-indigo-400" />
-                      <span>{exp.period}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 text-slate-400">
-                      <MapPin size={13} />
-                      <span>{exp.location}</span>
-                    </div>
-                  </div>
+                  <h3 className="text-lg font-semibold tracking-tight text-white md:text-xl">
+                    {experience.role}
+                  </h3>
+                  <p className="mt-1 text-sm text-[#C776FF]">{experience.company}</p>
                 </div>
-
-                <ul className="space-y-2.5 mb-5">
-                  {exp.highlights.map((item, i) => (
-                    <li key={i} className="flex items-start gap-3 text-slate-300 text-sm md:text-base leading-relaxed">
-                      <span className="w-1.5 h-1.5 rounded-full bg-neon-indigo mt-2 shrink-0" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="flex flex-wrap gap-2 pt-2">
-                  {exp.tech.map((t) => (
-                    <span
-                      key={t}
-                      className="px-2.5 py-0.5 rounded-md text-xs font-mono text-slate-200 bg-white/[0.05] border border-white/10"
-                    >
-                      {t}
-                    </span>
-                  ))}
+                <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-400 md:flex-col md:items-end md:gap-2">
+                  <span className="inline-flex items-center gap-2"><CalendarDays size={13} aria-hidden="true" />{experience.period}</span>
+                  <span className="inline-flex items-center gap-2"><MapPin size={13} aria-hidden="true" />{experience.location}</span>
                 </div>
               </div>
-            </StaggerItem>
+
+              <ul className="my-5 space-y-3">
+                {experience.highlights.map((highlight) => (
+                  <li key={highlight} className="flex items-start gap-3 text-sm leading-6 text-slate-300">
+                    <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#740DF6]" aria-hidden="true" />
+                    <span>{highlight}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="flex flex-wrap gap-2 border-t border-white/10 pt-4">
+                {experience.tech.map((technology) => (
+                  <span
+                    key={technology}
+                    className="rounded-full border border-white/15 px-2.5 py-1 font-mono text-[10px] text-slate-300"
+                  >
+                    {technology}
+                  </span>
+                ))}
+              </div>
+            </motion.article>
           ))}
-        </StaggerChildren>
+        </div>
       </div>
     </section>
   );

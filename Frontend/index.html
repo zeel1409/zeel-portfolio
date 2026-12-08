@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#030712" />
+    <meta name="theme-color" content="#080808" />
     <script>
       (function () {
         try {
@@ -14,7 +14,7 @@
           root.classList.add(theme);
           root.style.colorScheme = theme;
           var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', theme === 'light' ? '#eef2f7' : '#030712');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#f7f7fa' : '#080808');
         } catch (e) {}
       })();
     </script>
@@ -38,8 +38,8 @@
 
     <style>
       html, body, #root { margin: 0; min-height: 100%; }
-      html.dark { background: #030712; }
-      html.light { background: #eef2f7; }
+      html.dark { background: #080808; }
+      html.light { background: #f7f7fa; }
       #root { background: transparent; }
     </style>
 

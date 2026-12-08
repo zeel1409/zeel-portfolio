@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
 const BOOT_LINES = [
   { text: '> Initializing portfolio...', delay: 0 },
@@ -15,11 +15,17 @@ const BOOT_LINES = [
 ];
 
 export default function BootSequence({ onComplete }) {
+  const prefersReducedMotion = useReducedMotion();
   const [visibleLines, setVisibleLines] = useState([]);
   const [done, setDone] = useState(false);
   const [skipped, setSkipped] = useState(false);
 
   useEffect(() => {
+    if (prefersReducedMotion) {
+      onComplete();
+      return undefined;
+    }
+
     const timers = BOOT_LINES.map((line, i) =>
       setTimeout(() => {
         setVisibleLines((prev) => [...prev, line.text]);
@@ -32,18 +38,20 @@ export default function BootSequence({ onComplete }) {
     const autoSkip = setTimeout(() => { setDone(true); }, 2400);
 
     return () => { timers.forEach(clearTimeout); clearTimeout(autoSkip); };
-  }, []);
+  }, [prefersReducedMotion, onComplete]);
 
   useEffect(() => {
-    if (done) {
+    if (done && !prefersReducedMotion) {
       setTimeout(onComplete, 600);
     }
-  }, [done, onComplete]);
+  }, [done, onComplete, prefersReducedMotion]);
 
   const handleSkip = () => {
     setSkipped(true);
     setTimeout(onComplete, 300);
   };
+
+  if (prefersReducedMotion) return null;
 
   return (
     <AnimatePresence>
@@ -121,10 +129,10 @@ export default function BootSequence({ onComplete }) {
                   exit={{ opacity: 0 }}
                   transition={{ delay: 1.5 }}
                   onClick={handleSkip}
-                  className="mt-4 font-mono text-xs text-slate-600 hover:text-slate-400 transition-colors flex items-center gap-1"
+                  className="mt-4 inline-flex min-h-11 items-center gap-1 font-mono text-xs text-slate-400 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-neon-violet"
                   id="boot-skip"
                 >
-                  press any key to skip →
+                  Skip intro
                 </motion.button>
               )}
             </AnimatePresence>

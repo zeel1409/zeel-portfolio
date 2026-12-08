@@ -19,13 +19,20 @@ html {
   scroll-behavior: smooth;
 }
 
+#projects,
+#skills,
+#experience,
+#contact {
+  scroll-margin-top: 6rem;
+}
+
 html {
   color-scheme: dark;
 }
 
 html.light {
   color-scheme: light;
-  background: #eef2f7;
+  background: #f7f7fa;
 }
 
 #root,
@@ -44,11 +51,7 @@ body {
 
 .light body {
   color: #0f172a;
-  background:
-    radial-gradient(ellipse 90% 55% at 50% -15%, rgba(99, 102, 241, 0.16), transparent 55%),
-    radial-gradient(ellipse 45% 35% at 100% 8%, rgba(14, 165, 233, 0.08), transparent 50%),
-    radial-gradient(ellipse 40% 30% at 0% 20%, rgba(139, 92, 246, 0.07), transparent 50%),
-    #eef2f7;
+  background: #f7f7fa;
 }
 
 /* ─── Typography ────────────────────────────────────────────────── */
@@ -73,6 +76,36 @@ h1, h2, h3, h4, h5, h6 {
 /* ─── Selection ─────────────────────────────────────────────────── */
 ::selection {
   @apply bg-neon-indigo/30 text-white;
+}
+
+.portfolio-surface {
+  background-color: #0e0e0e;
+}
+
+.portfolio-media {
+  background-color: #080808;
+}
+
+.portfolio-media-label {
+  background-color: rgb(8 8 8 / 82%);
+}
+
+.portfolio-input {
+  background-color: #080808;
+  color: #e2e2e2;
+}
+
+.portfolio-input::placeholder {
+  color: #7d8596;
+}
+
+.portfolio-primary {
+  background-color: #740df6;
+  color: #fff;
+}
+
+.portfolio-primary:hover:not(:disabled) {
+  background-color: #5a0bc2;
 }
 
 /* ─── Glassmorphism Card ────────────────────────────────────────── */
@@ -198,8 +231,14 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ─── Focus ring ────────────────────────────────────────────────── */
 :focus-visible {
-  outline: 2px solid rgba(99, 102, 241, 0.6);
+  outline: 2px solid #c776ff;
   outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 /* ─── Custom button styles ──────────────────────────────────────── */
@@ -429,6 +468,9 @@ h1, h2, h3, h4, h5, h6 {
 .light .text-neon-cyan {
   color: #0e7490;
 }
+.light .text-neon-violet {
+  color: #6d28d9;
+}
 
 .light .text-indigo-300 {
   color: #4338ca;
@@ -478,4 +520,90 @@ h1, h2, h3, h4, h5, h6 {
 
 .light .chapter-divider {
   background-image: linear-gradient(to right, transparent, rgb(15 23 42 / 0.12), transparent);
+}
+
+/* Light theme overrides for the refreshed portfolio sections. */
+.light .portfolio-section .portfolio-surface {
+  background-color: #fff;
+  border-color: #dfe1e8;
+}
+
+.light .portfolio-section .portfolio-media {
+  background-color: #e9eaf0;
+}
+
+.light .portfolio-section .portfolio-media-label {
+  background-color: rgb(255 255 255 / 92%);
+}
+
+.light .portfolio-section .portfolio-input {
+  background-color: #fff;
+  border-color: #cfd3dd;
+  color: #1e293b;
+}
+
+.light .portfolio-section .portfolio-input::placeholder {
+  color: #737d8e;
+}
+
+.light .portfolio-section .portfolio-input:focus {
+  border-color: #740df6;
+  box-shadow: 0 0 0 3px rgb(116 13 246 / 14%);
+}
+
+.light .portfolio-section .portfolio-primary.text-white {
+  background-color: #740df6;
+  color: #fff;
+}
+
+.light .portfolio-section .portfolio-primary:hover:not(:disabled) {
+  background-color: #5a0bc2;
+}
+
+.light .portfolio-section .text-white:not(.portfolio-keep-white):not(.portfolio-primary) {
+  color: #182033;
+}
+
+.light .portfolio-section .text-slate-100 {
+  color: #182033;
+}
+
+.light .portfolio-section .text-slate-200 {
+  color: #2f394b;
+}
+
+.light .portfolio-section .text-slate-300 {
+  color: #3f495a;
+}
+
+.light .portfolio-section .text-slate-400 {
+  color: #596476;
+}
+
+.light .portfolio-section .text-slate-500 {
+  color: #687386;
+}
+
+.light .portfolio-section .text-slate-600 {
+  color: #737d8e;
+}
+
+.light .portfolio-section .text-neon-violet,
+.light .portfolio-section [class~="text-[#C776FF]"] {
+  color: #6d28d9;
+}
+
+.light .portfolio-section .border-white\/10,
+.light .portfolio-section .border-white\/15,
+.light .portfolio-section .border-white\/20 {
+  border-color: #dfe1e8;
+}
+
+.light .portfolio-section .bg-white\/\[\.04\],
+.light .portfolio-section .bg-white\/\[\.03\] {
+  background-color: #f1f2f6;
+}
+
+.light .portfolio-section .portfolio-keep-white.text-white {
+  color: #fff;
 }
